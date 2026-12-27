@@ -80,20 +80,21 @@ fn main() -> Result<()> {
         name_to_code,
     );
     let mut results_json = serde_json::to_string_pretty(&out)?;
+    let features_json = serde_json::to_string(&out.features)?;
 
     if results_out.contains("timeout: sending signal TERM") {
-        results_json = String::from(
-            r#"{"version": 2, "status": "error", "message": "One of the tests timed out"}"#,
+        results_json = format!(
+            r#"{{"features": {features_json}, "status": "error", "message": "One of the tests timed out"}}"#,
         );
     } else if results_json.contains("probable build failure") {
         if results_out.contains("error: no matching package named") {
             results_json = format!(
-                r#"{{"version": 2, "status": "error", "message": "{}"}}"#,
+                r#"{{"features": {features_json}, "status": "error", "message": "{}"}}"#,
                 escape(MISSING_CRATE_ERR_MSG)
             );
         } else {
             results_json = format!(
-                r#"{{"version": 2, "status": "error", "message": "{}"}}"#,
+                r#"{{"features": {features_json}, "status": "error", "message": "{}"}}"#,
                 escape(&results_out)
             );
         }
