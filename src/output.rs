@@ -89,8 +89,21 @@ impl Ord for TestResult {
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Output {
-    pub version: u8,
+    pub features: Features,
     pub status: Status,
     pub message: Option<String>,
     pub tests: Vec<TestResult>,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Features {
+    pub tests: Vec<String>,
+}
+
+impl Features {
+    pub fn supported() -> Features {
+        Features {
+            tests: vec!["results_per_test".into()],
+        }
+    }
 }
